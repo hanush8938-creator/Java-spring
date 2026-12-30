@@ -43,13 +43,19 @@ pipeline {
         }
 
         stage('Deploy to Kubernetes') {
-            steps {
-                sh '''
-                    kubectl set image deployment/employee-deployment                       employee-container=$DOCKER_IMAGE:$BUILD_NUMBER                       --dry-run=client -o yaml | kubectl apply -f -
-                    kubectl rollout status deployment/employee-deployment --timeout=180s
-                '''
-            }
-        }
+    steps {
+        sh '''
+            kubectl apply -f k8s/deployment.yaml
+            kubectl apply -f k8s/service.yaml
+
+            kubectl set image deployment/employee-deployment \
+            employee-container=$DOCKER_IMAGE:$BUILD_NUMBER
+
+            kubectl rollout status deployment/employee-deployment \
+            --timeout=180s
+        '''
+    }
+}
     }
 
     post {
